@@ -98,6 +98,10 @@ window.PORTFOLIO = {
       ],
       "links": [
         {
+          "label": "เว็บ",
+          "url": "https://qa-ems.udontech.ac.th"
+        },
+        {
           "label": "GitHub",
           "url": "https://github.com/saksit-udtc/QA-EMS-WEB"
         }
@@ -130,6 +134,10 @@ window.PORTFOLIO = {
       "links": [
         {
           "label": "เว็บ",
+          "url": "https://homecoming.udontech.ac.th"
+        },
+        {
+          "label": "เวอร์ชัน Vercel",
           "url": "https://alumni-app-gamma.vercel.app"
         },
         {
