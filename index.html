@@ -106,6 +106,10 @@
     .row-item { grid-template-columns: 1fr auto; }
     .row-item .typecol, .row-item .s { display: none; }
   }
+  .scan-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+  .scan-row:first-of-type { border-top: 0; }
+  .scan-row input { margin-top: 6px; width: 18px; height: 18px; }
+  .scan-row .meta2 { font-size: 13px; color: var(--muted); }
   .empty { text-align: center; color: var(--muted); padding: 60px 0; }
 
   dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; width: min(760px, 94vw);
@@ -143,6 +147,7 @@
       <div class="brand">my<span>.</span>works</div>
       <div style="display:flex;gap:8px">
         <button class="btn" id="themeBtn" title="สลับโหมดมืด/สว่าง">โหมดมืด/สว่าง</button>
+        <button class="btn" id="scanBtn" title="ค้นหา repo ใหม่บน GitHub ที่ยังไม่อยู่ในเว็บ">🔍 หาโปรเจกต์ใหม่</button>
         <button class="btn primary" id="addBtn">+ เพิ่มรายการ</button>
       </div>
     </div>
@@ -398,6 +403,63 @@
     if (!dlg.open) dlg.showModal();
   }
 
+  // ---- หาโปรเจกต์ใหม่จาก GitHub (ใช้ API สาธารณะ ไม่ต้องใช้ token) ----
+  const IGNORE_KEY = 'portfolio.scanIgnore';
+  const TH_MONTH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const thMonthYear = iso => { const d = new Date(iso); return `${TH_MONTH[d.getMonth()]} ${d.getFullYear() + 543}`; };
+  const ignored = () => new Set(JSON.parse(localStorage.getItem(IGNORE_KEY) || '[]'));
+  function knownRepos() {
+    const known = new Set(items.map(i => String(i.id).toLowerCase()));
+    items.forEach(i => (i.links || []).forEach(l => {
+      const m = /github\.com\/[^/]+\/([^/?#]+)/i.exec(l.url || ''); if (m) known.add(m[1].toLowerCase());
+    }));
+    return known;
+  }
+  async function scanGithub() {
+    const user = (base.owner || {}).github;
+    const dlg = $('#dlg');
+    const shell = body => { $('#dlgInner').innerHTML = `<div class="dlg-body"><h2>หาโปรเจกต์ใหม่จาก GitHub</h2>${body}</div>
+      <div class="dlg-foot"><span class="hint" style="align-self:center">ดึงจาก repo สาธารณะของ ${esc(user || '-')}</span>
+      <div style="display:flex;gap:8px"><button class="btn" data-act="close">ปิด</button><button class="btn primary" data-act="add" hidden>เพิ่มที่เลือก</button></div></div>`;
+      dlg.querySelector('[data-act=close]').onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); };
+    if (!user) return shell('<p>ยังไม่ได้ตั้งชื่อผู้ใช้ GitHub ให้ใส่ <code>github: "ชื่อผู้ใช้"</code> ใน owner ของ data.js</p>');
+    shell('<p style="color:var(--muted)">กำลังค้นหา…</p>');
+    let repos;
+    try {
+      const r = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=100&sort=created`);
+      if (r.status === 403) throw new Error('GitHub จำกัดจำนวนครั้งที่ค้นได้ (60 ครั้ง/ชั่วโมง) ลองใหม่ภายหลัง');
+      if (!r.ok) throw new Error('GitHub ตอบกลับ ' + r.status);
+      repos = await r.json();
+    } catch (err) { return shell(`<p>ค้นหาไม่สำเร็จ: ${esc(err.message)}</p>`); }
+    const known = knownRepos(), ign = ignored(), self = location.pathname.split('/').filter(Boolean)[0];
+    const fresh = repos.filter(r => !r.fork && !known.has(r.name.toLowerCase()) && !ign.has(r.name) && r.name.toLowerCase() !== String(self || '').toLowerCase() && r.name.toLowerCase() !== 'portfolio');
+    if (!fresh.length) return shell(`<p>ไม่พบโปรเจกต์ใหม่ 🎉 ทุก repo สาธารณะ (${repos.length}) อยู่ในเว็บแล้ว หรือถูกซ่อนไว้</p>`);
+    shell(`<p style="color:var(--muted);margin-top:0">พบ ${fresh.length} repo ที่ยังไม่อยู่ในเว็บ เลือกรายการที่จะเพิ่ม</p>` + fresh.map(r => `
+      <label class="scan-row"><input type="checkbox" value="${esc(r.name)}" checked>
+        <div style="flex:1;min-width:0"><b>${esc(r.name)}</b>
+          <div>${esc(r.description || '')}</div>
+          <div class="meta2">${esc(r.language || '')}${r.language ? ' · ' : ''}สร้าง ${thMonthYear(r.created_at)}${r.homepage ? ' · ' + esc(r.homepage) : ''}</div></div>
+        <button type="button" class="btn sm" data-ign="${esc(r.name)}">ซ่อน</button></label>`).join(''));
+    dlg.querySelectorAll('[data-ign]').forEach(b => b.onclick = e => {
+      e.preventDefault(); const s = ignored(); s.add(b.dataset.ign); localStorage.setItem(IGNORE_KEY, JSON.stringify([...s]));
+      b.closest('.scan-row').remove(); toast('ซ่อนแล้ว จะไม่แสดงอีก');
+    });
+    const addBtn = dlg.querySelector('[data-act=add]'); addBtn.hidden = false;
+    addBtn.onclick = () => {
+      const pick = [...dlg.querySelectorAll('.scan-row input:checked')].map(i => i.value);
+      if (!pick.length) return toast('ยังไม่ได้เลือก');
+      const add = fresh.filter(r => pick.includes(r.name)).map(r => ({
+        id: r.name.toLowerCase(), type: 'project', title: r.name,
+        summary: r.description || 'โปรเจกต์บน GitHub', description: '', status: 'กำลังทำ',
+        stack: r.language ? [r.language] : [], tags: ['GitHub'],
+        links: [ ...(r.homepage ? [{ label: 'เว็บ', url: r.homepage }] : []), { label: 'GitHub', url: r.html_url } ],
+        date: thMonthYear(r.created_at), featured: false
+      }));
+      items = [...add, ...items]; saveDraft(); dlg.close();
+      toast(`เพิ่ม ${add.length} รายการแล้ว กด "ดาวน์โหลด data.js" เพื่อบันทึกถาวร`);
+    };
+  }
+
   function exportData() {
     const body = 'window.PORTFOLIO = ' + JSON.stringify({ owner: base.owner, items }, null, 2) + ';\n';
     const blob = new Blob(['/* ข้อมูลเว็บรวมโปรเจกต์ ส่งออกเมื่อ ' + new Date().toLocaleString('th-TH') + ' */\n' + body], { type: 'text/javascript' });
@@ -424,6 +486,7 @@
   $('#list').onclick = e => { const c = e.target.closest('.card, .row-item'); if (c) openDetail(c.dataset.id); };
   $('#list').onkeydown = e => { if (e.key === 'Enter') { const c = e.target.closest('.card, .row-item'); if (c) openDetail(c.dataset.id); } };
   $('#addBtn').onclick = () => openEdit(null);
+  $('#scanBtn').onclick = scanGithub;
   $('#exportBtn').onclick = exportData;
   $('#resetBtn').onclick = e => {
     if (e.target.dataset.armed) { localStorage.removeItem(DRAFT_KEY); items = structuredClone(base.items); renderAll(); toast('กลับไปใช้ข้อมูลจาก data.js แล้ว'); delete e.target.dataset.armed; e.target.textContent = 'ยกเลิกการแก้ไขทั้งหมด'; }

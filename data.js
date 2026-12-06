@@ -20,7 +20,8 @@ window.PORTFOLIO = {
         "label": "GitHub",
         "url": "https://github.com/saksit-udtc"
       }
-    ]
+    ],
+    "github": "saksit-udtc"
   },
   "items": [
     {
