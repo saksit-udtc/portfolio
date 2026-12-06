@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รวมโปรเจกต์ · โค้ด · ไอเดีย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5f1; --surface: #ffffff; --surface-2: #efede7; --text: #1d1d1b; --muted: #6b6a65;
+    --line: #e2dfd7; --accent: #2f5bea; --accent-soft: #e6ecfd;
+    --project: #2f5bea; --code: #0d8a6a; --idea: #c46a12;
+    --radius: 14px; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 24px rgba(0,0,0,.05);
+  }
+  [data-theme="dark"] {
+    --bg: #131416; --surface: #1c1d21; --surface-2: #25262b; --text: #ecebe7; --muted: #9b9a94;
+    --line: #2e3035; --accent: #7b9bff; --accent-soft: #232a45;
+    --project: #7b9bff; --code: #3fcf9f; --idea: #f0a04b;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 24px rgba(0,0,0,.25);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "IBM Plex Sans Thai", "Leelawadee UI", "Tahoma", system-ui, sans-serif; line-height: 1.6; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+  header.hero { padding: 48px 0 24px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .brand { font-weight: 700; letter-spacing: .2px; }
+  .brand span { color: var(--accent); }
+  .hero h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.2; margin: 0 0 10px; font-weight: 700; }
+  .hero p { color: var(--muted); max-width: 680px; margin: 0; font-size: 17px; }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; min-width: 120px; }
+  .stat b { display: block; font-size: 24px; line-height: 1.2; }
+  .stat small { color: var(--muted); }
+
+  .btn { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.danger { color: #c53030; }
+  .btn.sm { padding: 4px 10px; font-size: 14px; }
+
+  .toolbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px); padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .toolbar .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .search { flex: 1 1 260px; position: relative; }
+  .search input { width: 100%; font: inherit; padding: 9px 14px 9px 38px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+  .search input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { font: inherit; border: 0; background: none; color: var(--muted); padding: 5px 12px; border-radius: 8px; cursor: pointer; }
+  .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    padding: 2px 10px; border-radius: 999px; cursor: pointer; }
+  .chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .draft { display: none; margin-top: 10px; background: var(--accent-soft); border: 1px solid var(--accent);
+    color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 14px; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .draft.show { display: flex; }
+
+  main { padding: 24px 0 60px; }
+  .section-title { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 8px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+    box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+    transition: transform .12s ease, border-color .12s ease; position: relative; }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .card:focus-visible { outline: 2px solid var(--accent); }
+  .card .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .type { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+  .type.project { color: var(--project); background: color-mix(in srgb, var(--project) 12%, transparent); }
+  .type.code { color: var(--code); background: color-mix(in srgb, var(--code) 12%, transparent); }
+  .type.idea { color: var(--idea); background: color-mix(in srgb, var(--idea) 14%, transparent); }
+  .status { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .status[data-s="ใช้งานจริง"]::before { background: #22a06b; }
+  .status[data-s="กำลังทำ"]::before { background: #e2a100; }
+  .status[data-s="เสร็จแล้ว"]::before { background: var(--accent); }
+  .status[data-s="ไอเดีย"]::before { background: var(--idea); }
+  .card h3 { margin: 0; font-size: 18px; line-height: 1.35; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .stack { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
+  .stack span { font-size: 12px; background: var(--surface-2); padding: 2px 8px; border-radius: 6px; }
+  .star { position: absolute; top: -8px; right: 14px; font-size: 12px; background: var(--accent); color: #fff; padding: 1px 8px; border-radius: 999px; }
+  pre.mini { margin: 0; max-height: 96px; overflow: hidden; font-size: 12px; background: var(--surface-2); border-radius: 8px;
+    padding: 8px 10px; font-family: "JetBrains Mono", Consolas, monospace; mask-image: linear-gradient(#000 60%, transparent); }
+  .empty { text-align: center; color: var(--muted); padding: 60px 0; }
+
+  dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; width: min(760px, 94vw);
+    background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  dialog::backdrop { background: rgba(10,10,12,.45); }
+  .dlg-body { padding: 24px; max-height: 80vh; overflow: auto; }
+  .dlg-body h2 { margin: 6px 0 8px; font-size: 24px; line-height: 1.3; }
+  .dlg-foot { display: flex; justify-content: space-between; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .meta { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 16px 0; font-size: 15px; }
+  .meta dt { color: var(--muted); }
+  .meta dd { margin: 0; word-break: break-word; }
+  .codebox { position: relative; }
+  .codebox pre { background: #16171a; color: #e8e6e1; padding: 16px; border-radius: 10px; overflow: auto;
+    font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; line-height: 1.55; }
+  .codebox .btn { position: absolute; top: 8px; right: 8px; }
+  form.edit { display: grid; gap: 12px; }
+  form.edit label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+  form.edit input, form.edit textarea, form.edit select { font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  form.edit textarea { min-height: 80px; resize: vertical; }
+  form.edit textarea.mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; min-height: 140px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hint { font-size: 12px; color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; padding: 24px 0 40px; border-top: 1px solid var(--line); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+    padding: 8px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 600px) { .two { grid-template-columns: 1fr; } .meta { grid-template-columns: 1fr; } .meta dt { margin-top: 6px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">my<span>.</span>works</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="themeBtn" title="สลับโหมดมืด/สว่าง">โหมดมืด/สว่าง</button>
+        <button class="btn primary" id="addBtn">+ เพิ่มรายการ</button>
+      </div>
+    </div>
+    <h1 id="ownerTitle"></h1>
+    <p id="ownerAbout"></p>
+    <div id="ownerLinks" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="row">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="ค้นหาชื่อ เครื่องมือ แท็ก… (กด / เพื่อค้นหา)">
+      </div>
+      <div class="seg" id="typeSeg">
+        <button data-t="all" class="on">ทั้งหมด</button>
+        <button data-t="project">โปรเจกต์</button>
+        <button data-t="code">โค้ด</button>
+        <button data-t="idea">ไอเดีย</button>
+      </div>
+      <select id="statusSel" aria-label="สถานะ"><option value="">ทุกสถานะ</option></select>
+    </div>
+    <div class="tags" id="tags"></div>
+    <div class="draft" id="draft">
+      <span>มีรายการที่แก้ไขในเบราว์เซอร์นี้ ยังไม่ได้บันทึกลงไฟล์</span>
+      <button class="btn sm primary" id="exportBtn">ดาวน์โหลด data.js</button>
+      <button class="btn sm" id="resetBtn">ยกเลิกการแก้ไขทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="list"></div>
+</main>
+
+<footer class="wrap">
+  แก้ข้อมูลได้ที่ไฟล์ <code>data.js</code> หรือกด “+ เพิ่มรายการ” แล้วดาวน์โหลด data.js ไปวางทับ · <span id="year"></span>
+</footer>
+
+<dialog id="dlg"><div id="dlgInner"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const DRAFT_KEY = 'portfolio.draft.v1';
+  const THEME_KEY = 'portfolio.theme';
+  const TYPE_LABEL = { project: 'โปรเจกต์', code: 'โค้ด', idea: 'ไอเดีย' };
+  const STATUSES = ['ใช้งานจริง', 'กำลังทำ', 'เสร็จแล้ว', 'พักไว้', 'ไอเดีย'];
+  const base = window.PORTFOLIO || { owner: {}, items: [] };
+
+  let items = loadDraft() || structuredClone(base.items);
+  const state = { q: '', type: 'all', status: '', tags: new Set() };
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { return null; } }
+  function saveDraft() { localStorage.setItem(DRAFT_KEY, JSON.stringify(items)); renderAll(); }
+  function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600); }
+  function safeUrl(u) { return /^(https?:|mailto:|file:)/i.test(u || '') ? u : '#'; }
+
+  // theme
+  const savedTheme = localStorage.getItem(THEME_KEY) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = savedTheme;
+  $('#themeBtn').onclick = () => {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t; localStorage.setItem(THEME_KEY, t);
+  };
+
+  // owner
+  const o = base.owner || {};
+  $('#ownerTitle').textContent = o.tagline || 'รวมโปรเจกต์ โค้ด และไอเดีย';
+  $('#ownerAbout').textContent = o.about || '';
+  $('#ownerLinks').innerHTML = (o.links || []).map(l => `<a class="btn sm" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('');
+  document.querySelector('.brand').innerHTML = esc(o.name || 'my') + '<span>.</span>works';
+  $('#year').textContent = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+  STATUSES.forEach(s => $('#statusSel').insertAdjacentHTML('beforeend', `<option>${s}</option>`));
+
+  function matches(it) {
+    if (state.type !== 'all' && it.type !== state.type) return false;
+    if (state.status && it.status !== state.status) return false;
+    for (const t of state.tags) if (!(it.tags || []).includes(t)) return false;
+    if (state.q) {
+      const hay = [it.title, it.summary, it.description, ...(it.tags || []), ...(it.stack || []), it.code?.content].join(' ').toLowerCase();
+      return state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
+    }
+    return true;
+  }
+
+  function card(it) {
+    const stack = (it.stack || []).slice(0, 6).map(s => `<span>${esc(s)}</span>`).join('');
+    const mini = it.type === 'code' && it.code?.content ? `<pre class="mini">${esc(it.code.content)}</pre>` : '';
+    return `<article class="card" tabindex="0" data-id="${esc(it.id)}">
+      ${it.featured ? '<span class="star">เด่น</span>' : ''}
+      <div class="head"><span class="type ${it.type}">${TYPE_LABEL[it.type] || it.type}</span>
+        <span class="status" data-s="${esc(it.status)}">${esc(it.status || '')}</span></div>
+      <h3>${esc(it.title)}</h3>
+      <p>${esc(it.summary)}</p>
+      ${mini}
+      <div class="stack">${stack}</div>
+      ${(it.links || []).length ? `<div style="font-size:13px;color:var(--muted)">🔗 ${it.links.length} ลิงก์${it.date ? ' · ' + esc(it.date) : ''}</div>` : (it.date ? `<div style="font-size:13px;color:var(--muted)">${esc(it.date)}</div>` : '')}
+    </article>`;
+  }
+
+  function renderStats() {
+    const c = t => items.filter(i => i.type === t).length;
+    const live = items.filter(i => i.status === 'ใช้งานจริง').length;
+    $('#stats').innerHTML = [
+      [c('project'), 'โปรเจกต์'], [c('code'), 'โค้ด'], [c('idea'), 'ไอเดีย'], [live, 'ใช้งานจริง']
+    ].map(([n, l]) => `<div class="stat"><b>${n}</b><small>${l}</small></div>`).join('');
+  }
+
+  function renderTags() {
+    const count = {};
+    items.forEach(i => (i.tags || []).forEach(t => count[t] = (count[t] || 0) + 1));
+    $('#tags').innerHTML = Object.entries(count).sort((a, b) => b[1] - a[1])
+      .map(([t, n]) => `<button class="chip ${state.tags.has(t) ? 'on' : ''}" data-tag="${esc(t)}">#${esc(t)} <small>${n}</small></button>`).join('');
+  }
+
+  function renderList() {
+    const list = items.filter(matches);
+    if (!list.length) { $('#list').innerHTML = '<div class="empty">ไม่พบรายการที่ตรงกับเงื่อนไข</div>'; return; }
+    const groups = state.type === 'all' ? ['project', 'code', 'idea'] : [state.type];
+    $('#list').innerHTML = groups.map(g => {
+      const arr = list.filter(i => i.type === g).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+      if (!arr.length) return '';
+      return `<h2 class="section-title">${TYPE_LABEL[g]} · ${arr.length}</h2><div class="grid">${arr.map(card).join('')}</div><div style="height:28px"></div>`;
+    }).join('');
+  }
+
+  function renderAll() {
+    renderStats(); renderTags(); renderList();
+    $('#draft').classList.toggle('show', !!localStorage.getItem(DRAFT_KEY));
+  }
+
+  // detail
+  function openDetail(id) {
+    const it = items.find(i => i.id === id); if (!it) return;
+    const links = (it.links || []).map(l => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label || l.url)}</a>`).join(' · ');
+    const code = it.code?.content ? `<div class="codebox"><button class="btn sm" id="copyBtn">คัดลอก</button><pre><code>${esc(it.code.content)}</code></pre></div>` : '';
+    $('#dlgInner').innerHTML = `<div class="dlg-body">
+      <span class="type ${it.type}">${TYPE_LABEL[it.type]}</span>
+      <h2>${esc(it.title)}</h2>
+      <p style="color:var(--muted);margin:0">${esc(it.summary)}</p>
+      ${it.description ? `<p>${esc(it.description)}</p>` : ''}
+      <dl class="meta">
+        <dt>สถานะ</dt><dd><span class="status" data-s="${esc(it.status)}">${esc(it.status || '-')}</span></dd>
+        ${(it.stack || []).length ? `<dt>เครื่องมือ</dt><dd>${it.stack.map(esc).join(', ')}</dd>` : ''}
+        ${(it.tags || []).length ? `<dt>แท็ก</dt><dd>${it.tags.map(t => '#' + esc(t)).join(' ')}</dd>` : ''}
+        ${links ? `<dt>ลิงก์</dt><dd>${links}</dd>` : ''}
+        ${it.folder ? `<dt>โฟลเดอร์</dt><dd><code>${esc(it.folder)}</code></dd>` : ''}
+        ${it.date ? `<dt>วันที่</dt><dd>${esc(it.date)}</dd>` : ''}
+        ${it.note ? `<dt>หมายเหตุ</dt><dd>${esc(it.note)}</dd>` : ''}
+      </dl>
+      ${code}
+    </div>
+    <div class="dlg-foot">
+      <div style="display:flex;gap:8px"><button class="btn" data-act="edit">แก้ไข</button><button class="btn danger" data-act="del">ลบ</button></div>
+      <button class="btn primary" data-act="close">ปิด</button>
+    </div>`;
+    const dlg = $('#dlg');
+    dlg.querySelector('[data-act=close]').onclick = () => dlg.close();
+    dlg.querySelector('[data-act=edit]').onclick = () => openEdit(it.id);
+    dlg.querySelector('[data-act=del]').onclick = () => {
+      if (dlg.querySelector('[data-act=del]').dataset.armed) {
+        items = items.filter(i => i.id !== it.id); saveDraft(); dlg.close(); toast('ลบแล้ว');
+      } else {
+        const b = dlg.querySelector('[data-act=del]'); b.dataset.armed = 1; b.textContent = 'กดอีกครั้งเพื่อยืนยันลบ';
+      }
+    };
+    const cb = dlg.querySelector('#copyBtn');
+    if (cb) cb.onclick = () => navigator.clipboard.writeText(it.code.content).then(() => toast('คัดลอกแล้ว'));
+    if (!dlg.open) dlg.showModal();
+  }
+
+  // add / edit
+  function openEdit(id) {
+    const it = id ? items.find(i => i.id === id) : { type: state.type === 'all' ? 'project' : state.type, status: 'กำลังทำ', tags: [], stack: [], links: [] };
+    const linkText = (it.links || []).map(l => `${l.label || ''} | ${l.url}`).join('\n');
+    $('#dlgInner').innerHTML = `<form class="edit dlg-body" id="editForm">
+      <h2>${id ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่'}</h2>
+      <div class="two">
+        <label>ประเภท<select name="type">${Object.entries(TYPE_LABEL).map(([k, v]) => `<option value="${k}" ${it.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label>สถานะ<select name="status">${STATUSES.map(s => `<option ${it.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      </div>
+      <label>ชื่อ *<input name="title" required value="${esc(it.title)}"></label>
+      <label>สรุปสั้น ๆ (โชว์บนการ์ด)<input name="summary" value="${esc(it.summary)}"></label>
+      <label>รายละเอียด<textarea name="description">${esc(it.description)}</textarea></label>
+      <div class="two">
+        <label>เครื่องมือ / ภาษา<input name="stack" value="${esc((it.stack || []).join(', '))}"><span class="hint">คั่นด้วยจุลภาค</span></label>
+        <label>แท็ก<input name="tags" value="${esc((it.tags || []).join(', '))}"><span class="hint">คั่นด้วยจุลภาค</span></label>
+      </div>
+      <label>ลิงก์<textarea name="links" placeholder="GitHub | https://github.com/...">${esc(linkText)}</textarea><span class="hint">บรรทัดละลิงก์ รูปแบบ: ชื่อ | URL</span></label>
+      <div class="two">
+        <label>โฟลเดอร์ในเครื่อง<input name="folder" value="${esc(it.folder)}" placeholder="D:\\..."></label>
+        <label>วันที่ / ปี<input name="date" value="${esc(it.date)}" placeholder="2569"></label>
+      </div>
+      <div class="two">
+        <label>ภาษาของโค้ด<input name="lang" value="${esc(it.code?.lang)}" placeholder="js, python, yaml…"></label>
+        <label style="flex-direction:row;display:flex;align-items:center;gap:8px;margin-top:22px"><input type="checkbox" name="featured" ${it.featured ? 'checked' : ''}> ปักหมุดเป็นงานเด่น</label>
+      </div>
+      <label>โค้ด (ถ้ามี)<textarea class="mono" name="code">${esc(it.code?.content)}</textarea></label>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="btn" id="cancelEdit">ยกเลิก</button>
+        <button class="btn primary">บันทึก</button>
+      </div>
+    </form>`;
+    const dlg = $('#dlg');
+    $('#cancelEdit').onclick = () => id ? openDetail(id) : dlg.close();
+    $('#editForm').onsubmit = e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const list = k => String(f.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
+      const next = {
+        id: id || ('item-' + Date.now().toString(36)),
+        type: f.get('type'), title: f.get('title').trim(), summary: f.get('summary').trim(),
+        description: f.get('description').trim(), status: f.get('status'),
+        stack: list('stack'), tags: list('tags'),
+        links: String(f.get('links') || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+          const [a, b] = l.includes('|') ? l.split('|').map(s => s.trim()) : [l, l];
+          return { label: a, url: b };
+        }),
+        featured: !!f.get('featured')
+      };
+      if (f.get('folder').trim()) next.folder = f.get('folder').trim();
+      if (f.get('date').trim()) next.date = f.get('date').trim();
+      if (f.get('code').trim()) next.code = { lang: f.get('lang').trim() || 'text', content: f.get('code') };
+      if (id) items = items.map(i => i.id === id ? next : i); else items.unshift(next);
+      saveDraft(); openDetail(next.id); toast('บันทึกในเบราว์เซอร์แล้ว อย่าลืมดาวน์โหลด data.js');
+    };
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function exportData() {
+    const body = 'window.PORTFOLIO = ' + JSON.stringify({ owner: base.owner, items }, null, 2) + ';\n';
+    const blob = new Blob(['/* ข้อมูลเว็บรวมโปรเจกต์ ส่งออกเมื่อ ' + new Date().toLocaleString('th-TH') + ' */\n' + body], { type: 'text/javascript' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'data.js' });
+    a.click(); URL.revokeObjectURL(a.href);
+    toast('ดาวน์โหลดแล้ว นำไปวางทับ data.js ในโฟลเดอร์เว็บ');
+  }
+
+  // events
+  $('#q').oninput = e => { state.q = e.target.value.trim(); renderList(); };
+  $('#statusSel').onchange = e => { state.status = e.target.value; renderList(); };
+  $('#typeSeg').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.type = b.dataset.t; document.querySelectorAll('#typeSeg button').forEach(x => x.classList.toggle('on', x === b)); renderList();
+  };
+  $('#tags').onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const t = b.dataset.tag; state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t); renderTags(); renderList();
+  };
+  $('#list').onclick = e => { const c = e.target.closest('.card'); if (c) openDetail(c.dataset.id); };
+  $('#list').onkeydown = e => { if (e.key === 'Enter') { const c = e.target.closest('.card'); if (c) openDetail(c.dataset.id); } };
+  $('#addBtn').onclick = () => openEdit(null);
+  $('#exportBtn').onclick = exportData;
+  $('#resetBtn').onclick = e => {
+    if (e.target.dataset.armed) { localStorage.removeItem(DRAFT_KEY); items = structuredClone(base.items); renderAll(); toast('กลับไปใช้ข้อมูลจาก data.js แล้ว'); delete e.target.dataset.armed; e.target.textContent = 'ยกเลิกการแก้ไขทั้งหมด'; }
+    else { e.target.dataset.armed = 1; e.target.textContent = 'กดอีกครั้งเพื่อยืนยัน'; }
+  };
+  $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') e.target.close(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
