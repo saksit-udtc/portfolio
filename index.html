@@ -91,6 +91,21 @@
   .star { position: absolute; top: -8px; right: 14px; font-size: 12px; background: var(--accent); color: #fff; padding: 1px 8px; border-radius: 999px; }
   pre.mini { margin: 0; max-height: 96px; overflow: hidden; font-size: 12px; background: var(--surface-2); border-radius: 8px;
     padding: 8px 10px; font-family: "JetBrains Mono", Consolas, monospace; mask-image: linear-gradient(#000 60%, transparent); }
+  .rows { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .row-item { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.1fr) 120px; gap: 14px; align-items: center;
+    padding: 12px 16px; border-top: 1px solid var(--line); cursor: pointer; }
+  .row-item:first-child { border-top: 0; }
+  .row-item:hover { background: var(--surface-2); }
+  .row-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .row-item .t { font-weight: 600; line-height: 1.35; }
+  .row-item .t .pin { font-size: 11px; background: var(--accent); color: #fff; padding: 0 6px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; font-weight: 500; }
+  .row-item .s { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-item .sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-item .r { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 760px) {
+    .row-item { grid-template-columns: 1fr auto; }
+    .row-item .typecol, .row-item .s { display: none; }
+  }
   .empty { text-align: center; color: var(--muted); padding: 60px 0; }
 
   dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; width: min(760px, 94vw);
@@ -151,6 +166,10 @@
         <button data-t="code">โค้ด</button>
         <button data-t="idea">ไอเดีย</button>
       </div>
+      <div class="seg" id="viewSeg" title="รูปแบบการแสดงผล">
+        <button data-v="grid">▦ การ์ด</button>
+        <button data-v="list">☰ รายการ</button>
+      </div>
       <select id="statusSel" aria-label="สถานะ"><option value="">ทุกสถานะ</option></select>
     </div>
     <div class="tags" id="tags"></div>
@@ -183,7 +202,8 @@
   const base = window.PORTFOLIO || { owner: {}, items: [] };
 
   let items = loadDraft() || structuredClone(base.items);
-  const state = { q: '', type: 'all', status: '', tags: new Set() };
+  const VIEW_KEY = 'portfolio.view';
+  const state = { q: '', type: 'all', status: '', tags: new Set(), view: localStorage.getItem(VIEW_KEY) || 'grid' };
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -250,14 +270,28 @@
       .map(([t, n]) => `<button class="chip ${state.tags.has(t) ? 'on' : ''}" data-tag="${esc(t)}">#${esc(t)} <small>${n}</small></button>`).join('');
   }
 
+  function row(it) {
+    const stack = (it.stack || []).slice(0, 4).join(' · ');
+    const n = (it.links || []).length;
+    return `<div class="row-item" tabindex="0" data-id="${esc(it.id)}">
+      <div class="typecol"><span class="type ${it.type}">${TYPE_LABEL[it.type] || it.type}</span></div>
+      <div style="min-width:0"><div class="t">${esc(it.title)}${it.featured ? '<span class="pin">เด่น</span>' : ''}</div>
+        <div class="sub">${esc(stack)}</div></div>
+      <div class="s" title="${esc(it.summary)}">${esc(it.summary)}</div>
+      <div class="r"><span class="status" data-s="${esc(it.status)}">${esc(it.status || '')}</span>
+        <span>${n ? '🔗 ' + n : ''}${n && it.date ? ' · ' : ''}${esc(it.date || '')}</span></div>
+    </div>`;
+  }
+
   function renderList() {
+    document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view));
     const list = items.filter(matches);
     if (!list.length) { $('#list').innerHTML = '<div class="empty">ไม่พบรายการที่ตรงกับเงื่อนไข</div>'; return; }
     const groups = state.type === 'all' ? ['project', 'code', 'idea'] : [state.type];
     $('#list').innerHTML = groups.map(g => {
       const arr = list.filter(i => i.type === g).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
       if (!arr.length) return '';
-      return `<h2 class="section-title">${TYPE_LABEL[g]} · ${arr.length}</h2><div class="grid">${arr.map(card).join('')}</div><div style="height:28px"></div>`;
+      return `<h2 class="section-title">${TYPE_LABEL[g]} · ${arr.length}</h2>${state.view === 'list' ? `<div class="rows">${arr.map(row).join('')}</div>` : `<div class="grid">${arr.map(card).join('')}</div>`}<div style="height:28px"></div>`;
     }).join('');
   }
 
@@ -383,8 +417,12 @@
     const b = e.target.closest('.chip'); if (!b) return;
     const t = b.dataset.tag; state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t); renderTags(); renderList();
   };
-  $('#list').onclick = e => { const c = e.target.closest('.card'); if (c) openDetail(c.dataset.id); };
-  $('#list').onkeydown = e => { if (e.key === 'Enter') { const c = e.target.closest('.card'); if (c) openDetail(c.dataset.id); } };
+  $('#viewSeg').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.view = b.dataset.v; localStorage.setItem(VIEW_KEY, state.view); renderList();
+  };
+  $('#list').onclick = e => { const c = e.target.closest('.card, .row-item'); if (c) openDetail(c.dataset.id); };
+  $('#list').onkeydown = e => { if (e.key === 'Enter') { const c = e.target.closest('.card, .row-item'); if (c) openDetail(c.dataset.id); } };
   $('#addBtn').onclick = () => openEdit(null);
   $('#exportBtn').onclick = exportData;
   $('#resetBtn').onclick = e => {
