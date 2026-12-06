@@ -1,0 +1,25 @@
+name: หาโปรเจกต์ใหม่
+on:
+  schedule:
+    - cron: '0 23 * * *'   # ทุกวัน 06:00 น. เวลาไทย
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/scan.mjs
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          NETLIFY_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
+          GH_SCAN_TOKEN: ${{ secrets.GH_SCAN_TOKEN }}
+      - name: commit ผล
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add discovered.json
+          git diff --cached --quiet || (git commit -m "อัปเดตผลสแกนโปรเจกต์ใหม่" && git push)

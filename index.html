@@ -161,7 +161,7 @@
     <button class="icon" id="menuBtn" title="จัดการ" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     <div class="menu-pop" id="menuPop">
       <button id="addBtn">＋ เพิ่มรายการ</button>
-      <button id="scanBtn">🔍 หาโปรเจกต์ใหม่จาก GitHub</button>
+      <button id="scanBtn">🔍 หาโปรเจกต์ใหม่</button>
     </div>
   </div>
 </div></nav>
@@ -395,42 +395,55 @@
   async function scanGithub() {
     const user = (base.owner || {}).github;
     const dlg = $('#dlg');
-    const shell = body => { $('#dlgInner').innerHTML = `<div class="dlg-body"><h2>หาโปรเจกต์ใหม่จาก GitHub</h2>${body}</div>
-      <div class="dlg-foot"><span class="hint" style="align-self:center">ดึงจาก repo สาธารณะของ ${esc(user || '-')}</span>
+    const actionsUrl = user ? `https://github.com/${user}/portfolio/actions/workflows/scan.yml` : '';
+    const shell = (body, foot = '') => { $('#dlgInner').innerHTML = `<div class="dlg-body"><h2>หาโปรเจกต์ใหม่</h2>${body}</div>
+      <div class="dlg-foot"><span class="hint" style="align-self:center">${foot}</span>
       <div style="display:flex;gap:8px"><button class="btn" data-act="close">ปิด</button><button class="btn primary" data-act="add" hidden>เพิ่มที่เลือก</button></div></div>`;
       dlg.querySelector('[data-act=close]').onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); };
-    if (!user) return shell('<p>ยังไม่ได้ตั้งชื่อผู้ใช้ GitHub ให้ใส่ <code>github: "ชื่อผู้ใช้"</code> ใน owner ของ data.js</p>');
     shell('<p style="color:var(--muted)">กำลังค้นหา…</p>');
-    let repos;
+    const norm = u => String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    const known = knownRepos(), knownUrls = new Set(items.flatMap(i => (i.links || []).map(l => norm(l.url)))), ign = ignored();
+    const notes = []; let cands = [];
+    // 1) ผลสแกนจาก GitHub Actions (GitHub, Vercel, Netlify, udontech.ac.th)
     try {
+      const r = await fetch('discovered.json?t=' + Date.now()); if (!r.ok) throw 0;
+      const d = await r.json(); cands = d.items || [];
+      notes.push(`สแกนล่าสุด ${new Date(d.scannedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}`);
+    } catch { notes.push('ยังไม่มีผลสแกนอัตโนมัติ'); }
+    // 2) GitHub แบบสด (repo สาธารณะ ไม่ต้องใช้ token)
+    if (user) try {
       const r = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=100&sort=created`);
-      if (r.status === 403) throw new Error('GitHub จำกัดจำนวนครั้งที่ค้นได้ (60 ครั้ง/ชั่วโมง) ลองใหม่ภายหลัง');
-      if (!r.ok) throw new Error('GitHub ตอบกลับ ' + r.status);
-      repos = await r.json();
-    } catch (err) { return shell(`<p>ค้นหาไม่สำเร็จ: ${esc(err.message)}</p>`); }
-    const known = knownRepos(), ign = ignored(), self = location.pathname.split('/').filter(Boolean)[0];
-    const fresh = repos.filter(r => !r.fork && !known.has(r.name.toLowerCase()) && !ign.has(r.name) && r.name.toLowerCase() !== String(self || '').toLowerCase() && r.name.toLowerCase() !== 'portfolio');
-    if (!fresh.length) return shell(`<p>ไม่พบโปรเจกต์ใหม่ 🎉 ทุก repo สาธารณะ (${repos.length}) อยู่ในเว็บแล้ว หรือถูกซ่อนไว้</p>`);
-    shell(`<p style="color:var(--muted);margin-top:0">พบ ${fresh.length} repo ที่ยังไม่อยู่ในเว็บ เลือกรายการที่จะเพิ่ม</p>` + fresh.map(r => `
-      <label class="scan-row"><input type="checkbox" value="${esc(r.name)}" checked>
-        <div style="flex:1;min-width:0"><b>${esc(r.name)}</b>
-          <div>${esc(r.description || '')}</div>
-          <div class="meta2">${esc(r.language || '')}${r.language ? ' · ' : ''}สร้าง ${thMonthYear(r.created_at)}${r.homepage ? ' · ' + esc(r.homepage) : ''}</div></div>
-        <button type="button" class="btn sm" data-ign="${esc(r.name)}">ซ่อน</button></label>`).join(''));
+      if (r.ok) for (const x of await r.json()) if (!x.fork && x.name !== 'portfolio') cands.push({ source: 'GitHub', repo: x.name, title: x.name,
+        summary: x.description || '', stack: x.language ? [x.language] : [], date: thMonthYear(x.created_at),
+        links: [...(x.homepage ? [{ label: 'เว็บ', url: x.homepage }] : []), { label: 'GitHub', url: x.html_url }] });
+    } catch {}
+    const seen = new Set();
+    const fresh = cands.filter(c => {
+      const key = c.repo ? 'r:' + c.repo.toLowerCase() : 'u:' + norm(c.links[0]?.url);
+      if (seen.has(key)) return false; seen.add(key);
+      if (c.repo && (known.has(c.repo.toLowerCase()) || ign.has(c.repo))) return false;
+      return !(c.links || []).some(l => knownUrls.has(norm(l.url)) || ign.has(norm(l.url)));
+    });
+    const foot = notes.join(' · ') + (actionsUrl ? ` · <a href="${actionsUrl}" target="_blank" rel="noopener">สแกนใหม่ตอนนี้ ↗</a>` : '');
+    if (!fresh.length) return shell('<p>ไม่พบโปรเจกต์ใหม่ 🎉 ทุกงานที่เจออยู่ในเว็บแล้ว หรือถูกซ่อนไว้</p>', foot);
+    shell(`<p style="color:var(--muted);margin-top:0">พบ ${fresh.length} รายการที่ยังไม่อยู่ในเว็บ เลือกรายการที่จะเพิ่ม</p>` + fresh.map((c, i) => `
+      <label class="scan-row"><input type="checkbox" value="${i}" checked>
+        <div style="flex:1;min-width:0"><b>${esc(c.title)}</b> <span class="hint">· ${esc(c.source)}</span>
+          <div>${esc(c.summary || '')}</div>
+          <div class="meta2">${esc([...(c.stack || []), c.date].filter(Boolean).join(' · '))}${c.links?.[0] ? ' · ' + esc(c.links[0].url) : ''}</div></div>
+        <button type="button" class="btn sm" data-ign="${esc(c.repo || norm(c.links?.[0]?.url))}">ซ่อน</button></label>`).join(''), foot);
     dlg.querySelectorAll('[data-ign]').forEach(b => b.onclick = e => {
       e.preventDefault(); const s = ignored(); s.add(b.dataset.ign); localStorage.setItem(IGNORE_KEY, JSON.stringify([...s]));
       b.closest('.scan-row').remove(); toast('ซ่อนแล้ว จะไม่แสดงอีก');
     });
     const addBtn = dlg.querySelector('[data-act=add]'); addBtn.hidden = false;
     addBtn.onclick = () => {
-      const pick = [...dlg.querySelectorAll('.scan-row input:checked')].map(i => i.value);
+      const pick = [...dlg.querySelectorAll('.scan-row input:checked')].map(i => fresh[+i.value]);
       if (!pick.length) return toast('ยังไม่ได้เลือก');
-      const add = fresh.filter(r => pick.includes(r.name)).map(r => ({
-        id: r.name.toLowerCase(), type: 'project', title: r.name,
-        summary: r.description || 'โปรเจกต์บน GitHub', description: '', status: 'กำลังทำ',
-        stack: r.language ? [r.language] : [], tags: ['GitHub'],
-        links: [ ...(r.homepage ? [{ label: 'เว็บ', url: r.homepage }] : []), { label: 'GitHub', url: r.html_url } ],
-        date: thMonthYear(r.created_at), featured: false
+      const add = pick.map(c => ({
+        id: (c.repo || c.title).toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').slice(0, 40) + '-' + Date.now().toString(36).slice(-3),
+        type: 'project', title: c.title, summary: c.summary || '', description: '', status: 'ใช้งานจริง',
+        stack: c.stack || [], tags: [c.source], links: c.links || [], date: c.date || '', featured: false
       }));
       items = [...add, ...items]; saveDraft(); dlg.close();
       toast(`เพิ่ม ${add.length} รายการแล้ว กด "ดาวน์โหลด data.js" เพื่อบันทึกถาวร`);
