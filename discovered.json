@@ -1,0 +1,41 @@
+{
+  "scannedAt": "2026-12-06T08:56:13.859Z",
+  "log": [
+    "GitHub: 13 repo",
+    "Vercel: 10 โปรเจกต์",
+    "Netlify: 47 เว็บ",
+    "udontech.ac.th: เปิดได้ 0/22 subdomain"
+  ],
+  "items": [
+    {
+      "source": "Netlify",
+      "title": "ระบบข้อสอบออนไลน์",
+      "summary": "ระบบข้อสอบออนไลน์สำหรับสถานศึกษา",
+      "stack": [
+        "Netlify"
+      ],
+      "date": "ต.ค. 2569",
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://quiz-app-udtc.netlify.app"
+        }
+      ]
+    },
+    {
+      "source": "Netlify",
+      "title": "ระบบแบบทดสอบ | ว.ท.อุดรธานี",
+      "summary": "",
+      "stack": [
+        "Netlify"
+      ],
+      "date": "ก.ค. 2569",
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://quizsystem2.netlify.app"
+        }
+      ]
+    }
+  ]
+}
