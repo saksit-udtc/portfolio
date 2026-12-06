@@ -821,45 +821,6 @@ window.PORTFOLIO = {
       ]
     },
     {
-      "id": "snip-cf-tunnel",
-      "type": "code",
-      "title": "Cloudflare Tunnel ใน docker-compose",
-      "summary": "เปิดเว็บใน Docker ออกอินเทอร์เน็ตโดยไม่ต้องเปิดพอร์ตเราเตอร์",
-      "status": "เสร็จแล้ว",
-      "stack": [
-        "Docker",
-        "Cloudflare"
-      ],
-      "tags": [
-        "ตัวอย่าง",
-        "Self-hosted"
-      ],
-      "links": [],
-      "code": {
-        "lang": "yaml",
-        "content": "services:\n  cloudflared:\n    image: cloudflare/cloudflared:latest\n    command: tunnel --no-autoupdate run\n    environment:\n      - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN}\n    restart: unless-stopped\n    depends_on:\n      - web"
-      }
-    },
-    {
-      "id": "snip-thai-date",
-      "type": "code",
-      "title": "แปลงวันที่เป็นแบบไทย (พ.ศ.)",
-      "summary": "ฟังก์ชัน JavaScript สั้น ๆ แสดงวันที่ภาษาไทย ปี พ.ศ.",
-      "status": "เสร็จแล้ว",
-      "stack": [
-        "JavaScript"
-      ],
-      "tags": [
-        "ตัวอย่าง",
-        "ภาษาไทย"
-      ],
-      "links": [],
-      "code": {
-        "lang": "js",
-        "content": "function thaiDate(d = new Date()) {\n  return d.toLocaleDateString('th-TH', {\n    year: 'numeric', month: 'long', day: 'numeric'\n  });\n}\n// thaiDate() -> \"6 ธันวาคม 2569\""
-      }
-    },
-    {
       "id": "idea-portfolio",
       "type": "idea",
       "title": "เว็บรวมผลงาน (หน้านี้)",
