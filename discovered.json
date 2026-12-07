@@ -1,10 +1,10 @@
 {
-  "scannedAt": "2026-12-06T08:56:13.859Z",
+  "scannedAt": "2026-12-07T04:03:10.668Z",
   "log": [
     "GitHub: 13 repo",
     "Vercel: 10 โปรเจกต์",
     "Netlify: 47 เว็บ",
-    "udontech.ac.th: เปิดได้ 0/22 subdomain"
+    "udontech.ac.th: เปิดได้ 4/22 subdomain"
   ],
   "items": [
     {
@@ -34,6 +34,32 @@
         {
           "label": "เว็บ",
           "url": "https://quizsystem2.netlify.app"
+        }
+      ]
+    },
+    {
+      "source": "udontech.ac.th",
+      "title": "UDTC-Admission : รับสมัครนักศึกษาใหม่",
+      "summary": "",
+      "stack": [],
+      "date": "",
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://admission.udontech.ac.th"
+        }
+      ]
+    },
+    {
+      "source": "udontech.ac.th",
+      "title": "NEAFT69",
+      "summary": "",
+      "stack": [],
+      "date": "",
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://neaft69.udontech.ac.th"
         }
       ]
     }
