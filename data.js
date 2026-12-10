@@ -25,6 +25,90 @@ window.PORTFOLIO = {
   },
   "items": [
     {
+      "id": "quiz-app-udtc",
+      "type": "project",
+      "title": "ระบบข้อสอบออนไลน์",
+      "summary": "ระบบข้อสอบออนไลน์สำหรับสถานศึกษา",
+      "description": "",
+      "status": "ใช้งานจริง",
+      "stack": [
+        "Netlify"
+      ],
+      "tags": [
+        "Netlify"
+      ],
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://quiz-app-udtc.netlify.app"
+        }
+      ],
+      "date": "ต.ค. 2569",
+      "featured": false
+    },
+    {
+      "id": "quizsystem2",
+      "type": "project",
+      "title": "ระบบแบบทดสอบ | ว.ท.อุดรธานี",
+      "summary": "",
+      "description": "",
+      "status": "ใช้งานจริง",
+      "stack": [
+        "Netlify"
+      ],
+      "tags": [
+        "Netlify"
+      ],
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://quizsystem2.netlify.app"
+        }
+      ],
+      "date": "ก.ค. 2569",
+      "featured": false
+    },
+    {
+      "id": "udtc-admission",
+      "type": "project",
+      "title": "UDTC-Admission : รับสมัครนักศึกษาใหม่",
+      "summary": "",
+      "description": "",
+      "status": "ใช้งานจริง",
+      "stack": [],
+      "tags": [
+        "udontech.ac.th"
+      ],
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://admission.udontech.ac.th"
+        }
+      ],
+      "date": "",
+      "featured": false
+    },
+    {
+      "id": "neaft69",
+      "type": "project",
+      "title": "NEAFT69",
+      "summary": "",
+      "description": "",
+      "status": "ใช้งานจริง",
+      "stack": [],
+      "tags": [
+        "udontech.ac.th"
+      ],
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://neaft69.udontech.ac.th"
+        }
+      ],
+      "date": "",
+      "featured": false
+    },
+    {
       "id": "shorturl",
       "type": "project",
       "title": "ระบบย่อลิงก์ (Short URL)",
