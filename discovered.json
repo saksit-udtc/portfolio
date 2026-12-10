@@ -1,67 +1,10 @@
 {
-  "scannedAt": "2026-12-09T07:31:24.487Z",
+  "scannedAt": "2026-12-10T11:07:59.231Z",
   "log": [
     "GitHub: 13 repo",
     "Vercel: 10 โปรเจกต์",
     "Netlify: 47 เว็บ",
     "udontech.ac.th: เปิดได้ 4/22 subdomain"
   ],
-  "items": [
-    {
-      "source": "Netlify",
-      "title": "ระบบข้อสอบออนไลน์",
-      "summary": "ระบบข้อสอบออนไลน์สำหรับสถานศึกษา",
-      "stack": [
-        "Netlify"
-      ],
-      "date": "ต.ค. 2569",
-      "links": [
-        {
-          "label": "เว็บ",
-          "url": "https://quiz-app-udtc.netlify.app"
-        }
-      ]
-    },
-    {
-      "source": "Netlify",
-      "title": "ระบบแบบทดสอบ | ว.ท.อุดรธานี",
-      "summary": "",
-      "stack": [
-        "Netlify"
-      ],
-      "date": "ก.ค. 2569",
-      "links": [
-        {
-          "label": "เว็บ",
-          "url": "https://quizsystem2.netlify.app"
-        }
-      ]
-    },
-    {
-      "source": "udontech.ac.th",
-      "title": "UDTC-Admission : รับสมัครนักศึกษาใหม่",
-      "summary": "",
-      "stack": [],
-      "date": "",
-      "links": [
-        {
-          "label": "เว็บ",
-          "url": "https://admission.udontech.ac.th"
-        }
-      ]
-    },
-    {
-      "source": "udontech.ac.th",
-      "title": "NEAFT69",
-      "summary": "",
-      "stack": [],
-      "date": "",
-      "links": [
-        {
-          "label": "เว็บ",
-          "url": "https://neaft69.udontech.ac.th"
-        }
-      ]
-    }
-  ]
+  "items": []
 }
