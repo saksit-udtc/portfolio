@@ -1,5 +1,6 @@
 // สแกนหาโปรเจกต์ใหม่จาก GitHub, Vercel, Netlify และ subdomain ของ udontech.ac.th
-// รันใน GitHub Actions แล้วเขียนผลลง discovered.json (ไม่มี token อยู่ในไฟล์ผลลัพธ์)
+// รันใน GitHub Actions: รายการใหม่ที่เป็นสาธารณะจะถูกเพิ่มลง data.js เลย ที่เหลือ (repo ส่วนตัว) อยู่ใน discovered.json
+// (ไม่มี token อยู่ในไฟล์ผลลัพธ์)
 import fs from 'node:fs';
 import vm from 'node:vm';
 
@@ -99,5 +100,31 @@ for (const sub of cfg.subdomains) {
 }
 log.push(`${cfg.domain}: เปิดได้ ${alive}/${cfg.subdomains.length} subdomain`);
 
-fs.writeFileSync('discovered.json', JSON.stringify({ scannedAt: new Date().toISOString(), log, items: found }, null, 2) + '\n');
-console.log(log.join('\n')); console.log(`พบใหม่ ${found.length} รายการ`);
+// ---- เพิ่มรายการใหม่ลง data.js อัตโนมัติ ----
+// repo ส่วนตัวไม่เพิ่มเอง (เว็บเป็นสาธารณะ) ให้เลือกเพิ่มเองจากปุ่มในหน้าเว็บ
+// URL ที่เคยเพิ่มอัตโนมัติจะจดไว้ใน scan.seen.json ถ้าลบออกจาก data.js ทีหลัง จะไม่ถูกเพิ่มกลับมาอีก
+const seenFile = 'scan.seen.json';
+const seen = new Set(fs.existsSync(seenFile) ? JSON.parse(fs.readFileSync(seenFile, 'utf8')) : []);
+const slug = c => (c.repo || c.title).toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'item';
+const ids = new Set(items.map(i => String(i.id)));
+const auto = [], pending = [];
+for (const c of found) {
+  const keys = [...c.links.map(l => norm(l.url)), ...(c.repo ? ['repo:' + c.repo.toLowerCase()] : [])];
+  if (c.private || !c.links.length) { pending.push(c); continue; }
+  if (keys.some(k => seen.has(k))) continue;
+  let id = slug(c); for (let n = 2; ids.has(id); n++) id = `${slug(c)}-${n}`; ids.add(id);
+  auto.push({ id, type: 'project', title: c.title, summary: c.summary || '', description: '', status: 'ใช้งานจริง',
+    stack: c.stack || [], tags: [c.source], links: c.links, date: c.date || '', featured: false });
+  keys.forEach(k => seen.add(k));
+}
+if (auto.length) {
+  const src = fs.readFileSync('data.js', 'utf8');
+  const start = src.indexOf('window.PORTFOLIO'), eq = src.indexOf('=', start) + 1;
+  const data = ctx.window.PORTFOLIO; data.items = [...auto, ...data.items];
+  fs.writeFileSync('data.js', src.slice(0, eq) + ' ' + JSON.stringify(data, null, 2) + ';\n');
+  fs.writeFileSync(seenFile, JSON.stringify([...seen].sort(), null, 2) + '\n');
+  log.push(`เพิ่มลงเว็บอัตโนมัติ ${auto.length} รายการ: ${auto.map(a => a.title).join(', ')}`);
+}
+
+fs.writeFileSync('discovered.json', JSON.stringify({ scannedAt: new Date().toISOString(), log, items: pending }, null, 2) + '\n');
+console.log(log.join('\n')); console.log(`พบใหม่ ${found.length} รายการ, เพิ่มอัตโนมัติ ${auto.length}`);
