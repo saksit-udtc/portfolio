@@ -1,7 +1,7 @@
 {
-  "scannedAt": "2026-12-15T16:27:09.988Z",
+  "scannedAt": "2026-12-16T10:06:36.465Z",
   "log": [
-    "GitHub: 13 repo",
+    "GitHub: https://api.github.com/users/saksit-udtc/repos?per_page=100 -> 403",
     "Vercel: 10 โปรเจกต์",
     "Netlify: 47 เว็บ",
     "udontech.ac.th: เปิดได้ 4/22 subdomain"
