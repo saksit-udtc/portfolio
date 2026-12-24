@@ -25,6 +25,28 @@ window.PORTFOLIO = {
   },
   "items": [
     {
+      "id": "classroomflow-2",
+      "type": "project",
+      "title": "ClassroomFlow",
+      "summary": "สร้างห้องเรียน Google Classroom ทั้งภาคเรียนจากไฟล์ที่อัปโหลด",
+      "description": "",
+      "status": "ใช้งานจริง",
+      "stack": [
+        "Vercel"
+      ],
+      "tags": [
+        "Vercel"
+      ],
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://classroomflow-v2.vercel.app"
+        }
+      ],
+      "date": "ธ.ค. 2569",
+      "featured": false
+    },
+    {
       "id": "quiz-app-udtc",
       "type": "project",
       "title": "ระบบข้อสอบออนไลน์",
