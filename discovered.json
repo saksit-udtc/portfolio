@@ -1,11 +1,11 @@
 {
-  "scannedAt": "2026-12-27T23:27:37.625Z",
+  "scannedAt": "2026-12-27T23:48:03.586Z",
   "log": [
     "GitHub: 13 repo",
     "Vercel: 11 โปรเจกต์",
     "Netlify: 47 เว็บ",
     "Cloudflare Pages: 2 โปรเจกต์",
-    "Cloudflare Workers: 0 ตัว",
+    "Cloudflare Workers: 0 ตัว (ถ้ามี Worker อยู่จริง แปลว่า token ยังไม่มีสิทธิ์ Workers Scripts: Read)",
     "udontech.ac.th: เปิดได้ 4/22 subdomain"
   ],
   "items": []
