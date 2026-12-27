@@ -1,4 +1,4 @@
-// สแกนหาโปรเจกต์ใหม่จาก GitHub, Vercel, Netlify และ subdomain ของ udontech.ac.th
+// สแกนหาโปรเจกต์ใหม่จาก GitHub, Vercel, Netlify, Cloudflare และ subdomain ของ udontech.ac.th
 // รันใน GitHub Actions: รายการใหม่ที่เป็นสาธารณะจะถูกเพิ่มลง data.js เลย ที่เหลือ (repo ส่วนตัว) อยู่ใน discovered.json
 // (ไม่มี token อยู่ในไฟล์ผลลัพธ์)
 import fs from 'node:fs';
@@ -8,6 +8,7 @@ const cfg = {
   github: 'saksit-udtc',
   vercelTeam: 'saksit-1177s-projects',
   netlifyTeam: 'saksit-udtc',
+  cloudflareSelf: 'saksit-portfolio',   // ตัวเว็บนี้เอง ไม่ต้องเพิ่ม
   domain: 'udontech.ac.th',
   subdomains: ['homecoming', 'qa-ems', 'admission', 'neaft69', 'finance', 'eslip', 'slip', 'time', 'short', 'go', 'qr', 'quiz', 'wifi', 'map', 'budget', 'log', 'mikrotik', 'alumni', 'classroom', 'lab', 'app', 'portal'],
   ...(fs.existsSync('scan.config.json') ? JSON.parse(fs.readFileSync('scan.config.json', 'utf8')) : {})
@@ -91,6 +92,53 @@ if (env.NETLIFY_TOKEN) try {
   }
   log.push(`Netlify: ${sites.length} เว็บ`);
 } catch (e) { log.push('Netlify: ' + e.message); } else log.push('Netlify: ไม่มี NETLIFY_TOKEN ข้าม');
+
+// Cloudflare (Pages + Workers)
+// log ของ repo นี้เป็นสาธารณะ จึงบันทึกแค่จำนวน ไม่บันทึกชื่อโปรเจกต์ที่ไม่ได้ขึ้นเว็บ
+if (env.CLOUDFLARE_API_TOKEN && env.CLOUDFLARE_ACCOUNT_ID) {
+  const api = `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}`;
+  const cf = async path => {
+    const r = await fetch(api + path, { headers: { authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` } });
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 401 ? `token ไม่มีสิทธิ์อ่าน (${r.status})` : `HTTP ${r.status}`);
+    return r.json();
+  };
+  // หน้าที่ล็อกด้วย Cloudflare Access จะเด้งไปหน้า login ถือว่าไม่ใช่เว็บสาธารณะ
+  const cfPage = async url => { const i = await pageInfo(url); return i && !/cloudflare access/i.test(i.title) ? i : null; };
+
+  try {
+    const projects = [];
+    for (let page = 1, pages = 1; page <= pages; page++) {
+      const d = await cf(`/pages/projects?page=${page}`);
+      projects.push(...d.result); pages = d.result_info?.total_pages || 1;
+    }
+    for (const p of projects) {
+      if (p.name === cfg.cloudflareSelf) continue;
+      const hosts = p.domains?.length ? p.domains : [p.subdomain];
+      if (hosts.some(h => knownUrls.has(norm(h)))) continue;
+      const host = hosts.find(h => !h.endsWith('.pages.dev')) || hosts[0];
+      const info = await cfPage('https://' + host); if (!info) continue;
+      add({ source: 'Cloudflare', title: info.title || p.name, summary: info.desc, stack: ['Cloudflare Pages'], date: thDate(p.created_on), links: [{ label: 'เว็บ', url: 'https://' + host }] });
+    }
+    log.push(`Cloudflare Pages: ${projects.length} โปรเจกต์`);
+  } catch (e) { log.push('Cloudflare Pages: ' + e.message); }
+
+  try {
+    const scripts = (await cf('/workers/scripts')).result;
+    if (scripts.length) {
+      const domains = (await cf('/workers/domains')).result;
+      const account = (await cf('/workers/subdomain').catch(() => null))?.result?.subdomain;
+      for (const w of scripts) {
+        const hosts = domains.filter(d => d.service === w.id).map(d => d.hostname);
+        if (account && (await cf(`/workers/scripts/${encodeURIComponent(w.id)}/subdomain`).catch(() => null))?.result?.enabled) hosts.push(`${w.id}.${account}.workers.dev`);
+        if (!hosts.length || hosts.some(h => knownUrls.has(norm(h)))) continue;
+        const info = await cfPage('https://' + hosts[0]);
+        if (!info?.title) continue;   // ไม่มี <title> = เป็น API ไม่ใช่หน้าเว็บ
+        add({ source: 'Cloudflare', title: info.title, summary: info.desc, stack: ['Cloudflare Workers'], date: thDate(w.created_on), links: [{ label: 'เว็บ', url: 'https://' + hosts[0] }] });
+      }
+    }
+    log.push(`Cloudflare Workers: ${scripts.length} ตัว`);
+  } catch (e) { log.push('Cloudflare Workers: ' + e.message); }
+} else log.push('Cloudflare: ไม่มี CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID ข้าม');
 
 // subdomain ของวิทยาลัย
 let alive = 0;
