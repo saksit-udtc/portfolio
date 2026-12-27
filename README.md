@@ -26,12 +26,13 @@ https://saksit-udtc.github.io/portfolio/ (GitHub Pages จาก branch `main`)
 
 ## สแกนหาโปรเจกต์ใหม่อัตโนมัติ
 GitHub Actions (`.github/workflows/scan.yml`) รันทุกวัน 06:00 น. หรือกด Run workflow เองได้ที่แท็บ Actions
-สแกน GitHub, Vercel, Netlify และ subdomain ของ udontech.ac.th แล้วเขียนผลลง `discovered.json`
+สแกน GitHub, Vercel, Netlify, Cloudflare (Pages และ Workers) และ subdomain ของ udontech.ac.th แล้วเขียนผลลง `discovered.json`
 ปุ่ม `⋯ → หาโปรเจกต์ใหม่` บนเว็บจะอ่านไฟล์นี้ (token ไม่อยู่ในเว็บ)
 
 ตั้ง secret ที่ Settings → Secrets and variables → Actions:
 - `VERCEL_TOKEN` (สร้างที่ vercel.com/account/tokens)
 - `NETLIFY_TOKEN` (สร้างที่ app.netlify.com/user/applications)
+- `CLOUDFLARE_API_TOKEN` และ `CLOUDFLARE_ACCOUNT_ID` ตัวเดียวกับที่ใช้ deploy ต้องมีสิทธิ์ Cloudflare Pages และเพิ่ม Workers Scripts: Read ถ้าอยากให้เห็น Workers ด้วย
 - `GH_SCAN_TOKEN` ไม่บังคับ ใช้เมื่ออยากให้เห็น repo private ด้วย
 
 แก้รายชื่อ subdomain ที่จะตรวจได้ใน `scan.config.json` เช่น `{"subdomains": ["homecoming", "qa-ems"]}`
