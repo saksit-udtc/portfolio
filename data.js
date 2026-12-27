@@ -286,7 +286,8 @@ window.PORTFOLIO = {
       "stack": [
         "TypeScript",
         "3D",
-        "Vercel"
+        "Vercel",
+        "Cloudflare Workers"
       ],
       "tags": [
         "เว็บแอป",
@@ -297,6 +298,10 @@ window.PORTFOLIO = {
         {
           "label": "เว็บ",
           "url": "https://udtc-3d-map.vercel.app"
+        },
+        {
+          "label": "เว็บ (Cloudflare)",
+          "url": "https://udtc-3d-map.saksit-82d.workers.dev"
         },
         {
           "label": "GitHub",

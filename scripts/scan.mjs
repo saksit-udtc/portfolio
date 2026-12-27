@@ -136,7 +136,8 @@ if (env.CLOUDFLARE_API_TOKEN && env.CLOUDFLARE_ACCOUNT_ID) {
         add({ source: 'Cloudflare', title: info.title, summary: info.desc, stack: ['Cloudflare Workers'], date: thDate(w.created_on), links: [{ label: 'เว็บ', url: 'https://' + hosts[0] }] });
       }
     }
-    log.push(`Cloudflare Workers: ${scripts.length} ตัว`);
+    // token ที่ไม่มีสิทธิ์ Workers ได้รายการว่างกลับมาแทน error จึงห้ามสรุปว่าไม่มี Worker
+    log.push(`Cloudflare Workers: ${scripts.length} ตัว` + (scripts.length ? '' : ' (ถ้ามี Worker อยู่จริง แปลว่า token ยังไม่มีสิทธิ์ Workers Scripts: Read)'));
   } catch (e) { log.push('Cloudflare Workers: ' + e.message); }
 } else log.push('Cloudflare: ไม่มี CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID ข้าม');
 
