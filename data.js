@@ -25,6 +25,28 @@ window.PORTFOLIO = {
   },
   "items": [
     {
+      "id": "udtc-3d",
+      "type": "project",
+      "title": "สื่อการสอน 3 มิติ วิทยาลัยเทคนิคอุดรธานี",
+      "summary": "รวมสื่อการสอนและบทเรียน 3 มิติ วิทยาลัยเทคนิคอุดรธานี",
+      "description": "",
+      "status": "ใช้งานจริง",
+      "stack": [
+        "Cloudflare Pages"
+      ],
+      "tags": [
+        "Cloudflare"
+      ],
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://udtc-3d.pages.dev"
+        }
+      ],
+      "date": "ธ.ค. 2569",
+      "featured": false
+    },
+    {
       "id": "classroomflow-2",
       "type": "project",
       "title": "ClassroomFlow",
