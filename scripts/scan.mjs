@@ -124,12 +124,14 @@ if (env.CLOUDFLARE_API_TOKEN && env.CLOUDFLARE_ACCOUNT_ID) {
 
   try {
     const scripts = (await cf('/workers/scripts')).result;
+    let open = 0;   // จำนวน Worker ที่หา URL สาธารณะเจอ
     if (scripts.length) {
       const domains = (await cf('/workers/domains')).result;
       const account = (await cf('/workers/subdomain').catch(() => null))?.result?.subdomain;
       for (const w of scripts) {
         const hosts = domains.filter(d => d.service === w.id).map(d => d.hostname);
         if (account && (await cf(`/workers/scripts/${encodeURIComponent(w.id)}/subdomain`).catch(() => null))?.result?.enabled) hosts.push(`${w.id}.${account}.workers.dev`);
+        if (hosts.length) open++;
         if (!hosts.length || hosts.some(h => knownUrls.has(norm(h)))) continue;
         const info = await cfPage('https://' + hosts[0]);
         if (!info?.title) continue;   // ไม่มี <title> = เป็น API ไม่ใช่หน้าเว็บ
@@ -137,7 +139,7 @@ if (env.CLOUDFLARE_API_TOKEN && env.CLOUDFLARE_ACCOUNT_ID) {
       }
     }
     // token ที่ไม่มีสิทธิ์ Workers ได้รายการว่างกลับมาแทน error จึงห้ามสรุปว่าไม่มี Worker
-    log.push(`Cloudflare Workers: ${scripts.length} ตัว` + (scripts.length ? '' : ' (ถ้ามี Worker อยู่จริง แปลว่า token ยังไม่มีสิทธิ์ Workers Scripts: Read)'));
+    log.push(`Cloudflare Workers: ${scripts.length} ตัว` + (scripts.length ? ` (มี URL สาธารณะ ${open})` : ' (ถ้ามี Worker อยู่จริง แปลว่า token ยังไม่มีสิทธิ์ Workers Scripts: Read)'));
   } catch (e) { log.push('Cloudflare Workers: ' + e.message); }
 } else log.push('Cloudflare: ไม่มี CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID ข้าม');
 
