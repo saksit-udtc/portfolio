@@ -25,6 +25,28 @@ window.PORTFOLIO = {
   },
   "items": [
     {
+      "id": "school-universe-3d-ระบบบริหารจัดการโรงเร",
+      "type": "project",
+      "title": "School Universe 3D — ระบบบริหารจัดการโรงเรียนเสมือนจริง 3 มิติ",
+      "summary": "",
+      "description": "",
+      "status": "ใช้งานจริง",
+      "stack": [
+        "Vercel"
+      ],
+      "tags": [
+        "Vercel"
+      ],
+      "links": [
+        {
+          "label": "เว็บ",
+          "url": "https://school-universe-3d.vercel.app"
+        }
+      ],
+      "date": "ธ.ค. 2569",
+      "featured": false
+    },
+    {
       "id": "udtc-3d",
       "type": "project",
       "title": "สื่อการสอน 3 มิติ วิทยาลัยเทคนิคอุดรธานี",
